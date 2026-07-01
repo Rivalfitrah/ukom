@@ -1,0 +1,42 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model TblDivisi {
+  kode_divisi     String       @id @db.VarChar(10)
+  nama_divisi     String       @db.VarChar(50)
+  pimpinan_divisi String       @db.VarChar(100)
+  pegawai         TblPegawai[]
+}
+
+model TblPegawai {
+  nip           String        @id @db.VarChar(20)
+  nama          String        @db.VarChar(100)
+  alamat        String        @db.Text
+  tanggal_lahir DateTime      @db.Date
+  kode_divisi   String        @db.VarChar(10)
+  divisi        TblDivisi     @relation(fields: [kode_divisi], references: [kode_divisi])
+  presensi      TblPresensi[]
+}
+
+model TblPresensi {
+  id         Int        @id @default(autoincrement())
+  tanggal    DateTime   @db.Date
+  nip        String     @db.VarChar(20)
+  jam_masuk  String     @db.VarChar(10)
+  jam_pulang String     @db.VarChar(10)
+  pegawai    TblPegawai @relation(fields: [nip], references: [nip])
+
+  @@unique([tanggal, nip]) // Mencegah duplikasi presensi pegawai di hari yang sama
+}
+
